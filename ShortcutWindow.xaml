@@ -1,0 +1,140 @@
+<Window x:Class="FolderTiles.ShortcutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Button" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="False">
+    <!-- A normal window: the desktop layer never takes keyboard focus, so typing can't happen on the button itself. -->
+    <Border Style="{StaticResource DialogSurfaceStyle}">
+        <!-- The title and the buttons stay in view; the middle scrolls when the screen is too short for it all. -->
+        <Grid Margin="22,18,22,20" Width="470">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0">
+                <!-- What the button will look like, as the choices below change. -->
+                <Border x:Name="PreviewDisc" DockPanel.Dock="Right" Width="52" Height="52" CornerRadius="26"
+                        BorderBrush="#40FFFFFF" BorderThickness="1" AutomationProperties.Name="Preview of the button">
+                    <Grid>
+                        <TextBlock x:Name="PreviewText" Foreground="White" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                        <Image x:Name="PreviewImage" Width="30" Height="30" Visibility="Collapsed"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="TitleText" Style="{StaticResource DialogTitle}" Cursor="SizeAll"
+                           VerticalAlignment="Center" MouseLeftButtonDown="OnTitleDrag" />
+            </DockPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource DialogScrollBar}" />
+            </ScrollViewer.Resources>
+            <StackPanel Margin="0,0,12,0">
+
+            <TextBlock Text="Label" Style="{StaticResource DialogLabel}" Margin="0,4,0,6" />
+            <TextBox x:Name="LabelBox" Style="{StaticResource DialogTextBox}" MaxLength="24" TextChanged="OnChanged"
+                     Tag="No label" AutomationProperties.Name="Label" />
+            <TextBlock Text="Leave empty to show just the icon." Style="{StaticResource DialogHintText}" />
+
+            <TextBlock Text="Opens" Style="{StaticResource DialogLabel}" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Folder…" Style="{StaticResource DialogButton}" Margin="6,0,0,0"
+                        Click="OnBrowseFolder" />
+                <Button DockPanel.Dock="Right" Content="File…" Style="{StaticResource DialogButton}" Margin="6,0,0,0"
+                        Click="OnBrowseFile" />
+                <TextBox x:Name="TargetBox" Style="{StaticResource DialogTextBox}" TextChanged="OnChanged"
+                         AutomationProperties.Name="What the button opens" />
+            </DockPanel>
+            <TextBlock x:Name="TargetHint" Style="{StaticResource DialogHintText}" />
+
+            <TextBlock Text="Colour" Style="{StaticResource DialogLabel}" />
+            <WrapPanel x:Name="ColorPanel" />
+
+            <!-- Shown only while the icon is a picture (or the item's own icon): what that picture sits on. -->
+            <StackPanel x:Name="BackgroundRow" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed">
+                <TextBlock Text="Picture sits on" Style="{StaticResource DialogLabel}" Margin="0,0,10,0"
+                           VerticalAlignment="Center" />
+                <RadioButton x:Name="BgPlate" Content="Light plate" GroupName="PictureBackground"
+                             Style="{StaticResource DialogTab}" Margin="0" Checked="OnBackgroundChosen" />
+                <RadioButton x:Name="BgColor" Content="Button colour" GroupName="PictureBackground"
+                             Style="{StaticResource DialogTab}" Checked="OnBackgroundChosen" />
+                <RadioButton x:Name="BgNone" Content="Nothing" GroupName="PictureBackground"
+                             Style="{StaticResource DialogTab}" Checked="OnBackgroundChosen" />
+            </StackPanel>
+
+            <DockPanel Margin="0,12,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <RadioButton x:Name="TabIcons" Content="Icons" GroupName="IconSource" Style="{StaticResource DialogTab}"
+                                 Checked="OnTabChanged" />
+                    <RadioButton x:Name="TabImage" Content="Picture" GroupName="IconSource" Style="{StaticResource DialogTab}"
+                                 Checked="OnTabChanged" />
+                    <RadioButton x:Name="TabText" Content="Letters or emoji" GroupName="IconSource"
+                                 Style="{StaticResource DialogTab}" Checked="OnTabChanged" />
+                </StackPanel>
+                <TextBlock Text="Icon" Style="{StaticResource DialogLabel}" Margin="0" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <Grid MinHeight="290">
+                <!-- Icons: the usual picks in sections, or a search through every icon in the Windows icon font. -->
+                <StackPanel x:Name="IconsView">
+                    <TextBox x:Name="FilterBox" Style="{StaticResource DialogTextBox}" TextChanged="OnFilterChanged"
+                             Tag="Search every icon by name, such as battery or map" AutomationProperties.Name="Search icons" />
+                    <WrapPanel x:Name="ItemIconPanel" Margin="0,10,0,0" />
+                    <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource DialogScrollBar}" />
+                        </ScrollViewer.Resources>
+                        <StackPanel>
+                            <StackPanel x:Name="IconPanel" />
+                            <StackPanel x:Name="ResultsPanel" Visibility="Collapsed" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </StackPanel>
+
+                <!-- Picture: any image file, copied into the settings folder so the button keeps working without the original. -->
+                <StackPanel x:Name="ImageView" Visibility="Collapsed">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="72" Height="72" CornerRadius="12" Background="#14FFFFFF"
+                                BorderBrush="#40FFFFFF" BorderThickness="1" Margin="0,0,14,0">
+                            <Image x:Name="PictureBox" Width="52" Height="52" RenderOptions.BitmapScalingMode="HighQuality"
+                                   AutomationProperties.Name="The chosen picture" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <Button Content="Choose a picture…" Style="{StaticResource DialogButton}"
+                                    HorizontalAlignment="Left" Click="OnBrowsePicture" />
+                            <TextBlock x:Name="PictureHint" Style="{StaticResource DialogHintText}"
+                                       Text="A PNG, JPG, GIF, BMP or ICO file. A square picture with a transparent background looks best." />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+
+                <!-- Letters or emoji: type up to three characters, or one emoji. -->
+                <StackPanel x:Name="TextView" Visibility="Collapsed">
+                    <TextBox x:Name="LettersBox" Style="{StaticResource DialogTextBox}" Width="160" FontSize="20"
+                             HorizontalAlignment="Left" Tag="GH" TextChanged="OnLettersChanged"
+                             AutomationProperties.Name="Letters or emoji for the icon" />
+                    <TextBlock Style="{StaticResource DialogHintText}"
+                               Text="Type up to three letters or digits, or choose an emoji. Emoji are drawn in one colour." />
+                    <ScrollViewer MaxHeight="190" Margin="0,8,0,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource DialogScrollBar}" />
+                        </ScrollViewer.Resources>
+                        <StackPanel x:Name="EmojiPanel" />
+                    </ScrollViewer>
+                </StackPanel>
+            </Grid>
+
+            </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button x:Name="OkButton" Content="OK" IsDefault="True" Width="88" Margin="0,0,8,0"
+                        Style="{StaticResource DialogButton}" Click="OnOk" />
+                <Button Content="Cancel" IsCancel="True" Width="88" Style="{StaticResource DialogButton}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

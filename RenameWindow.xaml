@@ -1,0 +1,23 @@
+<Window x:Class="FolderTiles.RenameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Rename tile" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="False">
+    <!-- A normal window: the desktop host never takes keyboard focus, so typing can't happen on the tile itself. -->
+    <Border Style="{StaticResource DialogSurfaceStyle}">
+        <StackPanel Margin="22,18,22,20" Width="300">
+            <TextBlock Text="Rename tile" Style="{StaticResource DialogTitle}" Cursor="SizeAll"
+                       MouseLeftButtonDown="OnTitleDrag" />
+            <TextBlock Text="Tile name" Style="{StaticResource DialogLabel}" />
+            <TextBox x:Name="NameBox" Style="{StaticResource DialogTextBox}" MaxLength="40"
+                     AutomationProperties.Name="Tile name" />
+            <TextBlock Text="Leave empty to use the folder's name." Style="{StaticResource DialogHintText}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Content="OK" IsDefault="True" Width="88" Margin="0,0,8,0" Style="{StaticResource DialogButton}"
+                        Click="OnOk" />
+                <Button Content="Cancel" IsCancel="True" Width="88" Style="{StaticResource DialogButton}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

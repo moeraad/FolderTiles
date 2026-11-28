@@ -1,0 +1,47 @@
+<Window x:Class="FolderTiles.LauncherButton"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize"
+        Width="116" Height="104" Loaded="OnLoaded">
+    <!-- Round button with a 3x3 dot grid, the classic "all apps" glyph, and its label underneath. Click opens the drawer;
+         right-click holds everything for adding and managing tiles and buttons. -->
+    <Grid x:Name="Root" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="OnClick" ContextMenuOpening="OnMenuOpening"
+          ToolTip="All apps" AutomationProperties.Name="All apps">
+        <Grid.ContextMenu>
+            <ContextMenu>
+                <MenuItem x:Name="AllAppsItem" Header="All apps" Click="OnOpenDrawer" />
+                <MenuItem x:Name="FindButtonItem" Header="Find a button…" Click="OnOpenSwitcher" />
+                <Separator />
+                <MenuItem x:Name="NewTileItem" Header="New folder tile" Click="OnNewTile" />
+                <MenuItem Header="New button…" Click="OnNewButton" />
+                <MenuItem x:Name="TidyTilesItem" Header="Tidy tiles" Click="OnTidyTiles" />
+                <MenuItem x:Name="SyncTilesItem" Header="Sync tiles from desktop folders" Click="OnSyncTiles" />
+                <MenuItem x:Name="DesktopIconsItem" Click="OnToggleDesktopIcons" />
+                <Separator />
+                <MenuItem Header="Edit this button…" Click="OnEditLook" />
+                <MenuItem Header="Reset button positions" Click="OnResetPositions" />
+                <MenuItem Header="Exit Folder Tiles" Click="OnExit" />
+            </ContextMenu>
+        </Grid.ContextMenu>
+
+        <Border x:Name="Disc" Style="{StaticResource RoundDisc}">
+            <UniformGrid Columns="3" Rows="3" Width="22" Height="22" IsHitTestVisible="False">
+                <UniformGrid.Resources>
+                    <Style TargetType="Ellipse">
+                        <Setter Property="Width" Value="5" />
+                        <Setter Property="Height" Value="5" />
+                        <Setter Property="Fill" Value="White" />
+                    </Style>
+                </UniformGrid.Resources>
+                <Ellipse /><Ellipse /><Ellipse />
+                <Ellipse /><Ellipse /><Ellipse />
+                <Ellipse /><Ellipse /><Ellipse />
+            </UniformGrid>
+        </Border>
+
+        <Border Style="{StaticResource RoundCaptionPill}">
+            <TextBlock x:Name="Caption" Style="{StaticResource RoundCaption}" Text="All apps" />
+        </Border>
+    </Grid>
+</Window>

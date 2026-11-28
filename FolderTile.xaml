@@ -1,0 +1,212 @@
+<UserControl x:Class="FolderTiles.FolderTile"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="clr-namespace:FolderTiles"
+             Width="112" Unloaded="OnUnloaded" AllowDrop="True"
+             DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop">
+    <UserControl.Resources>
+        <DataTemplate x:Key="PreviewTemplate">
+            <Image Source="{Binding Icon}" Width="22" Height="22" Margin="2"
+                   RenderOptions.BitmapScalingMode="HighQuality" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="ItemTemplate">
+            <Border x:Name="Hover" Width="88" Padding="4,8" Margin="2" CornerRadius="12"
+                    Background="Transparent" Cursor="Hand" ToolTip="{Binding FullPath}" m:Motion.HoverScale="1.07"
+                    PreviewMouseLeftButtonDown="OnItemPress" PreviewMouseMove="OnItemMove"
+                    MouseLeftButtonUp="OnItemClick" MouseRightButtonUp="OnItemRightClick">
+                <StackPanel>
+                    <Image Source="{Binding Icon}" Width="40" Height="40"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="{Binding Label}" Foreground="#F2F4F8" FontSize="12" Margin="0,6,0,0"
+                               TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                               MaxHeight="34" />
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Hover" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Hover" Property="Background" Value="#33FFFFFF" />
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Collapsed tile: rounded rectangle with the first few icons as a small grid. -->
+        <Border x:Name="TileHost" Width="96" Height="96" CornerRadius="24" Cursor="Hand"
+                Background="#CC2B2F3A" BorderBrush="#33FFFFFF" BorderThickness="1"
+                MouseLeftButtonUp="OnTileClick" ContextMenuOpening="OnTileContextMenuOpening">
+            <Border.ContextMenu>
+                <ContextMenu>
+                    <!-- Shown only when this tile is one of several selected tiles. -->
+                    <MenuItem x:Name="ArrangeMenu" Header="Arrange selected tiles">
+                        <MenuItem Header="Align left" Tag="AlignLeft" Click="OnArrange" />
+                        <MenuItem Header="Align top" Tag="AlignTop" Click="OnArrange" />
+                        <MenuItem Header="Space evenly across" Tag="SpaceHorizontally" Click="OnArrange" />
+                        <MenuItem Header="Space evenly down" Tag="SpaceVertically" Click="OnArrange" />
+                        <MenuItem Header="Arrange in a grid" Tag="Grid" Click="OnArrange" />
+                    </MenuItem>
+                    <Separator x:Name="ArrangeSeparator" />
+                    <MenuItem x:Name="UndoMenu" Header="Undo last move into a tile" Click="OnUndoMove" />
+                    <MenuItem Header="Open folder" Click="OnOpenFolder" />
+                    <MenuItem Header="Rename" Click="OnRename" />
+                    <MenuItem x:Name="ColorMenu" Header="Color" SubmenuOpened="OnColorMenuOpened" />
+                    <!-- How see-through this tile is: a slider that stays open while you drag it, and a way back to the default. -->
+                    <MenuItem x:Name="TransparencyMenu" Header="Transparency" SubmenuOpened="OnTransparencyMenuOpened">
+                        <MenuItem StaysOpenOnClick="True" Focusable="False">
+                            <MenuItem.Header>
+                                <StackPanel Orientation="Horizontal" Margin="2,2,0,2">
+                                    <Slider x:Name="TransparencySlider" Width="160" Minimum="0" Maximum="70"
+                                            TickFrequency="5" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True"
+                                            VerticalAlignment="Center" ValueChanged="OnTransparencyChanged"
+                                            PreviewMouseLeftButtonUp="OnTransparencyReleased" />
+                                    <TextBlock x:Name="TransparencyValue" Width="42" TextAlignment="Right"
+                                               VerticalAlignment="Center" Margin="8,0,0,0" />
+                                </StackPanel>
+                            </MenuItem.Header>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Reset to default" Click="OnTransparencyReset" />
+                    </MenuItem>
+                    <MenuItem Header="Remove tile" Click="OnRemove" />
+                </ContextMenu>
+            </Border.ContextMenu>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.35" />
+            </Border.Effect>
+            <ItemsControl x:Name="PreviewList" Margin="8,14" IsHitTestVisible="False"
+                          ItemTemplate="{StaticResource PreviewTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" Rows="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </Border>
+
+        <TextBlock x:Name="TitleText" Margin="0,8,0,0" Foreground="White" FontSize="13"
+                   TextAlignment="Center" TextTrimming="CharacterEllipsis">
+            <TextBlock.Effect>
+                <DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity="0.8" />
+            </TextBlock.Effect>
+        </TextBlock>
+
+        <!-- Pinned view: the expanded panel left open on the desktop, in place of the tile. Its contents (PanelContent)
+             are moved in here from the popup while pinned. -->
+        <Border x:Name="PinnedPanel" Visibility="Collapsed" CornerRadius="28" Background="#D9232733"
+                BorderBrush="#40FFFFFF" BorderThickness="1" AllowDrop="True">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.45" />
+            </Border.Effect>
+            <Grid>
+                <Border x:Name="PinnedBody" Padding="16,14,16,16" />
+                <Thumb x:Name="Grip" Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Cursor="SizeNWSE" DragStarted="OnGripStart" DragDelta="OnGripDrag" DragCompleted="OnGripDone">
+                    <!-- Invisible: the corner still resizes, and the cursor changes over it. -->
+                    <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                            <Grid Background="Transparent" />
+                        </ControlTemplate>
+                    </Thumb.Template>
+                </Thumb>
+            </Grid>
+        </Border>
+
+        <!-- Expanded view: grows out of the tile and lists every item. -->
+        <Popup x:Name="ExpandedPopup" PlacementTarget="{Binding ElementName=TileHost}" Placement="Center"
+               StaysOpen="False" AllowsTransparency="True" PopupAnimation="None"
+               Opened="OnPopupOpened" Closed="OnPopupClosed">
+            <Border x:Name="ExpandedPanel" Margin="24" Width="344" MinHeight="120" CornerRadius="28" Padding="16,14,16,16"
+                    Background="#D9232733" BorderBrush="#40FFFFFF" BorderThickness="1"
+                    RenderTransformOrigin="0.5,0.5" AllowDrop="True">
+                <Border.RenderTransform>
+                    <ScaleTransform x:Name="PanelScale" ScaleX="0.3" ScaleY="0.3" />
+                </Border.RenderTransform>
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.5" />
+                </Border.Effect>
+                <DockPanel x:Name="PanelContent">
+                    <!-- Title row. Once pinned it is also the handle for moving the panel. -->
+                    <Grid x:Name="PanelHeader" DockPanel.Dock="Top" Background="Transparent" Margin="0,0,0,10"
+                          ContextMenuOpening="OnTileContextMenuOpening">
+                        <TextBlock x:Name="PanelTitle" Foreground="White" FontSize="16" FontWeight="SemiBold"
+                                   TextAlignment="Center" Margin="28,0" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="PinButton" Text="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                   FontSize="14" Foreground="#CCFFFFFF" HorizontalAlignment="Right" Opacity="0"
+                                   VerticalAlignment="Center" Padding="6,2" Cursor="Hand" ToolTip="Pin open"
+                                   MouseLeftButtonUp="OnPinClick" />
+                    </Grid>
+                    <Grid>
+                        <ScrollViewer x:Name="AllScroll" VerticalScrollBarVisibility="Auto">
+                            <!-- A slim scrollbar in the style of macOS: no arrows, a transparent track and just a 3px
+                                 rounded gray thumb. The thumb's hit area is 9px wide so it is still easy to grab. -->
+                            <ScrollViewer.Resources>
+                                <Style TargetType="ScrollBar">
+                                    <Setter Property="Width" Value="9" />
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ScrollBar">
+                                                <Grid Background="Transparent">
+                                                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                                        <Track.DecreaseRepeatButton>
+                                                            <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False" IsTabStop="False">
+                                                                <RepeatButton.Template>
+                                                                    <ControlTemplate TargetType="RepeatButton">
+                                                                        <Border Background="Transparent" />
+                                                                    </ControlTemplate>
+                                                                </RepeatButton.Template>
+                                                            </RepeatButton>
+                                                        </Track.DecreaseRepeatButton>
+                                                        <Track.IncreaseRepeatButton>
+                                                            <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False" IsTabStop="False">
+                                                                <RepeatButton.Template>
+                                                                    <ControlTemplate TargetType="RepeatButton">
+                                                                        <Border Background="Transparent" />
+                                                                    </ControlTemplate>
+                                                                </RepeatButton.Template>
+                                                            </RepeatButton>
+                                                        </Track.IncreaseRepeatButton>
+                                                        <Track.Thumb>
+                                                            <Thumb MinHeight="28">
+                                                                <Thumb.Template>
+                                                                    <ControlTemplate TargetType="Thumb">
+                                                                        <Border Background="Transparent">
+                                                                            <Border x:Name="Bar" Width="3" CornerRadius="1.5"
+                                                                                    HorizontalAlignment="Center" Background="#8CB4B9C2" />
+                                                                        </Border>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                <Setter TargetName="Bar" Property="Background" Value="#D0C9CED6" />
+                                                                            </Trigger>
+                                                                            <Trigger Property="IsDragging" Value="True">
+                                                                                <Setter TargetName="Bar" Property="Background" Value="#D0C9CED6" />
+                                                                            </Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </Thumb.Template>
+                                                            </Thumb>
+                                                        </Track.Thumb>
+                                                    </Track>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ScrollViewer.Resources>
+                            <ItemsControl x:Name="AllList" ItemTemplate="{StaticResource ItemTemplate}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock x:Name="EmptyText" Text="This folder is empty" Foreground="#99FFFFFF"
+                                   HorizontalAlignment="Center" Margin="0,24" Visibility="Collapsed" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Popup>
+    </StackPanel>
+</UserControl>

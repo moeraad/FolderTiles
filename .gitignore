@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+
+# Built by installer\build.ps1
+installer/payload/
+installer/Output/

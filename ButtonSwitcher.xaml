@@ -1,0 +1,53 @@
+<Window x:Class="FolderTiles.ButtonSwitcher"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Buttons" SizeToContent="Height" Width="440" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="False"
+        PreviewKeyDown="OnPreviewKeyDown" Deactivated="OnDeactivated">
+    <!-- The keyboard way to every button: type to narrow the list, Up and Down to choose, Enter to open, Esc to leave. -->
+    <Border Style="{StaticResource DialogSurfaceStyle}">
+        <StackPanel Margin="18,16,18,16">
+            <TextBox x:Name="FilterBox" Style="{StaticResource DialogTextBox}" TextChanged="OnFilterChanged"
+                     Tag="Type a button name, then Enter"
+                     AutomationProperties.Name="Find a button" />
+            <ListBox x:Name="Choices" Margin="0,10,0,0" MaxHeight="320" Background="Transparent" BorderThickness="0"
+                     IsTabStop="False" HorizontalContentAlignment="Stretch" MouseDoubleClick="OnDoubleClick"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Row" CornerRadius="8" Padding="10,7" Margin="0,0,0,2" Background="Transparent">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Row" Property="Background" Value="#554F80D6" />
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Row" Property="Background" Value="#33FFFFFF" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource DialogText}" FontSize="13" />
+                            <TextBlock Text="{Binding Detail}" Foreground="{StaticResource DialogHint}" FontSize="11"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="NoMatches" Text="No button matches that." Style="{StaticResource DialogHintText}"
+                       Visibility="Collapsed" />
+        </StackPanel>
+    </Border>
+</Window>

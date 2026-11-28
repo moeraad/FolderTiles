@@ -1,0 +1,40 @@
+<Window x:Class="FolderTiles.NotificationBell"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize"
+        Width="116" Height="104" Loaded="OnLoaded">
+    <Grid x:Name="Root" Background="Transparent" Cursor="Hand" ToolTip="Notifications"
+          MouseLeftButtonUp="OnClick" AutomationProperties.Name="Notifications">
+        <Grid.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Open notifications" Click="OnOpenPanel" />
+                <Separator />
+                <MenuItem Header="Edit this button…" Click="OnEditLook" />
+            </ContextMenu>
+        </Grid.ContextMenu>
+
+        <Border x:Name="Disc" Style="{StaticResource RoundDisc}">
+            <!-- The bell swings from near its top when a notification arrives (see Ring in the code). -->
+            <TextBlock x:Name="BellGlyph" Text="&#xEA8F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="22"
+                       Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsHitTestVisible="False" RenderTransformOrigin="0.5,0.15">
+                <TextBlock.RenderTransform>
+                    <RotateTransform x:Name="BellSwing" />
+                </TextBlock.RenderTransform>
+            </TextBlock>
+        </Border>
+
+        <Border Style="{StaticResource RoundCaptionPill}">
+            <TextBlock x:Name="Caption" Style="{StaticResource RoundCaption}" Text="Notifications" />
+        </Border>
+
+        <!-- Count of notifications not yet looked at, over the disc's top-right; hidden when there are none. -->
+        <Border x:Name="Badge" MinWidth="22" Height="22" CornerRadius="11" Background="#E5484D"
+                BorderBrush="#1E222D" BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Margin="0,8,22,0" Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="BadgeText" Foreground="White" FontSize="11" FontWeight="Bold" Margin="4,0"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,13 @@
+﻿<Window x:Class="FolderTiles.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Folder Tiles (prototype)" Width="640" Height="420"
+        WindowStartupLocation="CenterScreen">
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FF1F3B73" Offset="0" />
+            <GradientStop Color="#FF6B3FA0" Offset="1" />
+        </LinearGradientBrush>
+    </Window.Background>
+    <WrapPanel x:Name="TileHostPanel" Margin="32" />
+</Window>

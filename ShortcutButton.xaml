@@ -1,0 +1,31 @@
+<Window x:Class="FolderTiles.ShortcutButton"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize"
+        Width="116" Height="104" Loaded="OnLoaded">
+    <!-- A round button with its label underneath. Clicking anywhere on it (button or label) opens what it points at; it can
+         be dragged like the other buttons. Clear pixels of the window don't take clicks, only what is drawn. -->
+    <Grid x:Name="Root" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="OnClick">
+        <Grid.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Open" Click="OnOpen" />
+                <MenuItem Header="Edit…" Click="OnEdit" />
+                <MenuItem Header="Remove button" Click="OnRemove" />
+            </ContextMenu>
+        </Grid.ContextMenu>
+
+        <Border x:Name="Disc" Style="{StaticResource RoundDisc}">
+            <Grid IsHitTestVisible="False">
+                <TextBlock x:Name="Glyph" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="22" Foreground="White"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Image x:Name="ItemImage" Width="30" Height="30" Visibility="Collapsed"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+            </Grid>
+        </Border>
+
+        <Border Style="{StaticResource RoundCaptionPill}">
+            <TextBlock x:Name="Caption" Style="{StaticResource RoundCaption}" />
+        </Border>
+    </Grid>
+</Window>

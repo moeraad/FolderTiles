@@ -1,0 +1,30 @@
+<Window x:Class="FolderTiles.RecycleBinButton"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" AllowDrop="True"
+        Width="116" Height="104" Loaded="OnLoaded"
+        DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop">
+    <!-- A round bin: click opens the Recycle Bin, right-click offers Empty, and files dropped on it are recycled. -->
+    <Grid x:Name="Root" Background="Transparent" Cursor="Hand" ToolTipOpening="OnToolTipOpening"
+          MouseLeftButtonUp="OnClick" AutomationProperties.Name="Recycle Bin">
+        <Grid.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Open Recycle Bin" Click="OnOpen" />
+                <MenuItem Header="Empty Recycle Bin" Click="OnEmpty" />
+                <Separator />
+                <MenuItem Header="Edit this button…" Click="OnEditLook" />
+            </ContextMenu>
+        </Grid.ContextMenu>
+
+        <Border x:Name="Disc" Style="{StaticResource RoundDisc}">
+            <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="21"
+                       Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsHitTestVisible="False" />
+        </Border>
+
+        <Border Style="{StaticResource RoundCaptionPill}">
+            <TextBlock x:Name="Caption" Style="{StaticResource RoundCaption}" Text="Recycle Bin" />
+        </Border>
+    </Grid>
+</Window>
